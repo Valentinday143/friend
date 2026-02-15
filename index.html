@@ -280,11 +280,9 @@ function toggleMusic(){
     music.pause();
   }
 }
-
-function goMemories(){
+async function goMemories(){
 
   let submission = {
-    date: new Date().toLocaleString(),
     firstNight: document.getElementById("q1").value,
     favoriteThing: document.getElementById("q2").value,
     regret: document.getElementById("q3").value,
@@ -292,11 +290,25 @@ function goMemories(){
     husbandQuestion: love2
   };
 
-  let all = JSON.parse(localStorage.getItem("friendAnswers")) || [];
-  all.push(submission);
-  localStorage.setItem("friendAnswers", JSON.stringify(all));
+  try {
+    let response = await fetch("https://formspree.io/f/xzdarylv", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(submission)
+    });
 
-  show("screen2","screen3");
+    if(response.ok){
+      alert("Submitted successfully 💌");
+      show("screen2","screen3");
+    } else {
+      alert("Submission failed 😢");
+    }
+
+  } catch(error){
+    alert("Error sending form ❌");
+  }
 }
 
 /* 🔒 SECRET ADMIN MODE */
@@ -305,8 +317,6 @@ document.addEventListener("keydown", function(e){
     let pass = prompt("Enter Admin PIN:");
 
     if(pass === "ammu123"){
-
-      let data = JSON.parse(localStorage.getItem("friendAnswers")) || [];
 
       if(data.length === 0){
         alert("No submissions yet 💔");
